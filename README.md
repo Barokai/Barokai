@@ -15,14 +15,14 @@ Working in software development, located in Austria.
 
 #### Currently
 
-- [subscription-calendar](https://github.com/Barokai/subscription-calendar)
-- [email-signature-builder](https://github.com/Barokai/email-signature-builder)
-- [linkedin-banner-generator](https://github.com/Barokai/linkedin-banner-generator)
+- [Subscription Calendar](https://github.com/Barokai/subscription-calendar): Visual calendar to track recurring subscriptions and card payments ([website](https://sub-cal.netlify.app))
+- [📧 Email Signature Builder](https://github.com/Barokai/email-signature-builder): Email signature builder with live preview, several layouts and custom templates (DE/EN) ([website](https://barokai.github.io/email-signature-builder/))
+- [LinkedIn Banner Generator](https://github.com/Barokai/linkedin-banner-generator): LinkedIn banner generator with an animated particle background and PNG/JPG export ([website](https://barokai.github.io/linkedin-banner-generator/))
 
 #### Releases
 
-- [FurnitAR](https://github.com/Barokai/FurnitAR/releases/latest) v0.3-abgabe (2 releases so far)
-- [psnpapp](https://github.com/Barokai/psnpapp/releases/latest) v1.9.0 (12 releases so far)
+- [Welcome to FurnitAR](https://github.com/Barokai/FurnitAR/releases/latest) v0.3-abgabe (2 releases so far): HCC21 SS22 Semester project for AUG (Augmented Reality) ([website](https://barokai.github.io/FurnitAR/))
+- [PSNPapp](https://github.com/Barokai/psnpapp/releases/latest) v1.9.0 (12 releases so far): Unofficial, fan-made app for PSNProfiles: games, trophies and offline guides in a native view (Kotlin, Compose Multiplatform)
 
 #### In figures
 

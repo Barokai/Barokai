@@ -7,8 +7,10 @@ Rule: nothing may show that commits happen Monday to Friday, 07:00-17:00
 Vienna time. No clock times, weekdays, dates of activity or graphs.
 """
 
+import base64
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -49,7 +51,7 @@ def is_working_hours(moment):
     return local.weekday() < 5 and 7 * 60 <= local.hour * 60 + local.minute <= 17 * 60
 
 
-def api(path, body=None):
+def api(path, body=None, optional=False):
     request = urllib.request.Request(
         "https://api.github.com/" + path,
         data=json.dumps(body).encode() if body else None,
@@ -63,6 +65,8 @@ def api(path, body=None):
         with urllib.request.urlopen(request, timeout=30) as response:
             return json.load(response)
     except urllib.error.HTTPError as error:
+        if optional and error.code == 404:
+            return None
         sys.exit(f"GitHub API request failed with status {error.code}")
 
 
@@ -79,7 +83,7 @@ def figures():
         createdAt
         pullRequests { totalCount }
         public: repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC) {
-          nodes { name isFork isArchived primaryLanguage { name } releases { totalCount } latestRelease { tagName } }
+          nodes { name description homepageUrl isFork isArchived primaryLanguage { name } releases { totalCount } latestRelease { tagName } }
         }
         private: repositories(first: 100, ownerAffiliations: OWNER, privacy: PRIVATE) {
           totalCount
@@ -104,6 +108,32 @@ def recently_active(repos, count=3):
                 latest.append((moment, repo["name"]))
                 break
     return [name for _, name in sorted(latest, reverse=True)[:count]]
+
+
+def readme_title(name):
+    """First level-1 heading of the README, or the repo name."""
+    readme = api(f"repos/{LOGIN}/{name}/readme", optional=True)
+    if not readme:
+        return name
+    text = base64.b64decode(readme["content"]).decode("utf-8", "replace")
+    text = re.sub(r"^```.*?^```", "", text, flags=re.M | re.S)  # "#" in code is no heading
+    match = re.search(r"^#[ \t]+([^\n]+)$|<h1[^>]*>(.*?)</h1>", text, flags=re.M | re.S)
+    if not match:
+        return name
+    title = match.group(1) or match.group(2)
+    title = re.sub(r"!\[[^\]]*\]\([^)]*\)|<[^>]+>", "", title)  # images and HTML
+    title = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", title)  # links: keep the text
+    return " ".join(title.split()).strip("#*_` ") or name
+
+
+def entry(repo, path="", note=""):
+    """Title linking to the repo, then a note, its description and website."""
+    line = f"[{readme_title(repo['name'])}](https://github.com/{LOGIN}/{repo['name']}{path}){note}"
+    if repo["description"]:
+        line += ": " + " ".join(repo["description"].split())
+    if repo["homepageUrl"] and not repo["homepageUrl"].endswith(f"{repo['name']}{path}"):
+        line += f" ([website]({repo['homepageUrl']}))"
+    return line
 
 
 def languages(repos):
@@ -136,15 +166,14 @@ def render(data, active):
     lines += [f"- [{title}]({link}): {text}" for repo, title, link, text in PROJECTS if repo in names]
     if active:
         lines += ["", "#### Currently", ""]
-        lines += [f"- [{name}](https://github.com/{LOGIN}/{name})" for name in active]
+        by_name = {repo["name"]: repo for repo in public}
+        lines += [f"- {entry(by_name[name])}" for name in active]
     releases = [repo for repo in public if repo["latestRelease"]]
     if releases:
         lines += ["", "#### Releases", ""]
-        lines += [
-            f"- [{repo['name']}](https://github.com/{LOGIN}/{repo['name']}/releases/latest) "
-            f"{repo['latestRelease']['tagName']} ({repo['releases']['totalCount']} releases so far)"
-            for repo in releases
-        ]
+        for repo in releases:
+            note = f" {repo['latestRelease']['tagName']} ({repo['releases']['totalCount']} releases so far)"
+            lines.append(f"- {entry(repo, '/releases/latest', note)}")
     lines += [
         "",
         "#### In figures",
