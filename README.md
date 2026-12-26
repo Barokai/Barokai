@@ -29,9 +29,9 @@ Working in software development, located in Austria.
 | | |
 | --- | --- |
 | On GitHub since | 2012 |
-| Public repositories | 19, 10 of them archived |
+| Public repositories | 19, 11 of them archived |
 | Private repositories | 33 |
-| Pull requests | 541 |
+| Pull requests | 542 |
 | Languages, public | JavaScript, TypeScript, C++, Kotlin, OpenSCAD |
 | Languages, all | 14 |
 
